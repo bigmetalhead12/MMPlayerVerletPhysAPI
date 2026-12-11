@@ -12,9 +12,6 @@ by BigMetalHead12
 
 #include "verlet_physics.h"
 
-//#include "proxymm_custom_actor.h"// delete after stop using recomp_printf
-
-//RECOMP_IMPORT("*", int recomp_printf(const char* fmt, ...));
 
 /***********************************************************************
 
@@ -28,7 +25,7 @@ by BigMetalHead12
  * @param target_player     Phys player object representing player that is used for Verlet Integration
  * @param player            Player actor to take world velocity and rotation from
  */
-void Verlet_InitPhysPlayer(PhysPlayer* target_player, Player* player) {
+RECOMP_EXPORT void Verlet_InitPhysPlayer(PhysPlayer* target_player, Player* player) {
     // Initialize player's world position
     target_player->curr_pos = player->actor.world.pos;
     target_player->prev_pos = player->actor.world.pos;
@@ -48,7 +45,7 @@ void Verlet_InitPhysPlayer(PhysPlayer* target_player, Player* player) {
  * @param target_player     Phys player object representing player that is used for Verlet Integration
  * @param player            Player actor to take world velocity and rotation from
  */
-void Verlet_UpdatePhysPlayerVelocity(PhysPlayer* target_player, Player* player) {
+RECOMP_EXPORT void Verlet_UpdatePhysPlayerVelocity(PhysPlayer* target_player, Player* player) {
     // Update player's previous frame data
     target_player->prev_pos = target_player->curr_pos;      // World position
     target_player->prev_vel = target_player->curr_vel;      // World velocity
@@ -71,7 +68,7 @@ void Verlet_UpdatePhysPlayerVelocity(PhysPlayer* target_player, Player* player) 
  * @param player            Player actor to take gravity from
  * @param net_force         Net force on player (currently only taking gravity)
  */
-void Verlet_CalcNetForce(PhysPlayer* target_player, f32 grav_force, Vec3f* net_force) {
+RECOMP_EXPORT void Verlet_CalcNetForce(PhysPlayer* target_player, f32 grav_force, Vec3f* net_force) {
     net_force->y = grav_force;
 }
 
@@ -88,7 +85,7 @@ void Verlet_CalcNetForce(PhysPlayer* target_player, f32 grav_force, Vec3f* net_f
  * @param pin_status                Is target phys limb pinned or unpinned?
  * @param sphere_collider_radius    Small sphere collider to apply to target phys limb
  */
-void Verlet_InitLimb(PhysLimb* target_limb, Vec3f pos, Vec3f vel, f32 limb_mass, u8 pin_status, 
+RECOMP_EXPORT void Verlet_InitLimb(PhysLimb* target_limb, Vec3f pos, Vec3f vel, f32 limb_mass, u8 pin_status, 
     f32 sphere_collider_radius) {
     // Initialize position of phys limb.
     target_limb->curr_pos = pos;
@@ -120,7 +117,7 @@ void Verlet_InitLimb(PhysLimb* target_limb, Vec3f pos, Vec3f vel, f32 limb_mass,
  * @param limbCount     Number of phys limbs in the array
  * @param worldPos      World position where the phys limbs should be placed
  */
-void Verlet_CollapseLimbsToPosition(PhysLimb* gPhysLimbs[], int limbCount, Vec3f worldPos) {
+RECOMP_EXPORT void Verlet_CollapseLimbsToPosition(PhysLimb* gPhysLimbs[], int limbCount, Vec3f worldPos) {
     const Vec3f zeroVelocity = { 0.f, 0.f, 0.f };
 
     // Collapse rest of limbs onto a world position
@@ -147,7 +144,7 @@ void Verlet_CollapseLimbsToPosition(PhysLimb* gPhysLimbs[], int limbCount, Vec3f
  * @param apply_force   Force to apply to phys limb to change its world position
  * @param apply_vel     Velocity to apply to phy slimb to change its world position
  */
-void Verlet_LimbUpdatePos(PhysLimb* target_limb, Vec3f* apply_force, Vec3f* apply_vel) {
+RECOMP_EXPORT void Verlet_LimbUpdatePos(PhysLimb* target_limb, Vec3f* apply_force, Vec3f* apply_vel) {
     // Only apply this function to phys limbs that are unpinned.
     if (target_limb->pinned == 0) {
         // Calculate target phys limb's velocity, change in position from its previous position to its 
@@ -196,7 +193,7 @@ void Verlet_LimbUpdatePos(PhysLimb* target_limb, Vec3f* apply_force, Vec3f* appl
  * @param apply_vel     Velocity to apply to phy slimb to change its world position
  * @param dt            Delta time (in substep)
  */
-void Verlet_LimbUpdatePosSubstep(PhysLimb* target_limb, Vec3f* apply_force, Vec3f* apply_vel, f32 dt) {
+RECOMP_EXPORT void Verlet_LimbUpdatePosSubstep(PhysLimb* target_limb, Vec3f* apply_force, Vec3f* apply_vel, f32 dt) {
     // Only apply this function to phys limbs that are unpinned.
     if (target_limb->pinned == 0) {
         // Calculate target phys limb's velocity, change in position from its previous position to its 
@@ -246,7 +243,7 @@ void Verlet_LimbUpdatePosSubstep(PhysLimb* target_limb, Vec3f* apply_force, Vec3
  * @param physLimb_A    Parent phys limb of target phys bone
  * @param physLimb_B    Child phys limb of target phsy bone
  */
-void Verlet_InitBone(PhysBone* target_bone, PhysLimb* physLimb_A, PhysLimb* physLimb_b) {
+RECOMP_EXPORT void Verlet_InitBone(PhysBone* target_bone, PhysLimb* physLimb_A, PhysLimb* physLimb_b) {
     // Target phys bone's parent phys limb
     target_bone->limb_a = physLimb_A;
 
@@ -266,7 +263,7 @@ void Verlet_InitBone(PhysBone* target_bone, PhysLimb* physLimb_A, PhysLimb* phys
  * 
  * @param target_bone   Target phys bone
  */
-void Verlet_BoneConstraint(PhysBone* target_bone) {
+RECOMP_EXPORT void Verlet_BoneConstraint(PhysBone* target_bone) {
     // Calculate current distance between target phys bone's two phys limbs
     f32 curr_dist = Math_Vec3f_DistXYZ(&target_bone->limb_a->curr_pos, &target_bone->limb_b->curr_pos);
     f32 diff = target_bone->bone_length - curr_dist;

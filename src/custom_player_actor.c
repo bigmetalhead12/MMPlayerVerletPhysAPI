@@ -34,7 +34,7 @@ DESC:
  * @param actor      Custom actor whose position, rotation, and scale place the skeleton
  * @param skelAnime  Custom actor's initialized skeleton animation and joint table
  */
-void CustomPlayerActor_DrawFlexOpa(PlayState* play, Player* player, Actor* actor,
+RECOMP_EXPORT void CustomPlayerActor_DrawFlexOpa(PlayState* play, Player* player, Actor* actor,
     SkelAnime* skelAnime) {
     OPEN_DISPS(play->state.gfxCtx);
 

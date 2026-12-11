@@ -82,7 +82,28 @@ static void PhysSim_LimitSidewaysDistance(PhysLimb* physLimbA, PhysLimb* physLim
 }
 
 
-void PhysSim_SolveFrame(PhysSimFrame* physSimFrame, PhysSimHistory* physSimHistory) {
+/**
+ * @brief Advances a physics object's Verlet simulation by one frame across substeps.
+ *
+ * Divides the frame into physSimFrame's substeps intervals (defaulting to 1 if <= 0) and interpolates actor scale, 
+ * sphere/capsule colliders, reference axes, bone lengths, and pinned limb positions between physSimHistory and the
+ * current frame's target state.
+ *
+ * Per-frame pipeline:
+ * 1. Seeds previous-frame state from the current targets when physSimHistory->ready is 0.
+ * 2. Clamps excess yaw turns beyond physSimFrame's maxYaw by rigidly rotating previous positions, colliders, and 
+ *    reference axes around the root limb so sudden player snaps do not inject artificial Verlet velocity.
+ * 3. For each substep: interpolates scale, colliders, capsules, axes, bone lengths, and pinned limbs. Integrates 
+ *    unpinned limbs with Verlet_LimbUpdatePosSubstep. Runs distributed relaxation passes (bone lengths, sideways 
+ *    cloth ties, chain rotation limits, limb and midpoint capsule collisions). Runs a final limb collision pass. 
+ *    By the end of this step, recomputes limb velocities from corrected positions.
+ * 4. Restores exact end-of-frame targets and commits current colliders, axes, scale, and yaw into physSimHistory with 
+ *    ready = 1.
+ *
+ * @param physSimFrame      Current frame's physics arrays, settings, scratch buffers, and live limb/bone/collider pointers.
+ * @param physSimHistory    Previous-frame axes, scale, yaw, and readiness flag persisted across frames.
+ */
+RECOMP_EXPORT void PhysSim_SolveFrame(PhysSimFrame* physSimFrame, PhysSimHistory* physSimHistory) {
     /********************************
      Set up target positions of current frame
     ********************************/

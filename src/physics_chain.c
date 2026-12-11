@@ -45,7 +45,7 @@ Zero Macros
  * @param chainRotPreset    Reset angle toward outward direction and rotation limit for chains
  * @param numTopBones       Number of upper half of bones in chain that cannot rotate inwards
  */
-void PhysChain_UpdateRotationSettings(PhysChainActorRotationSettings* actorSettings, 
+RECOMP_EXPORT void PhysChain_UpdateRotationSettings(PhysChainActorRotationSettings* actorSettings, 
     const PhysChainRotationPreset* chainRotPreset) {
     // Set reset angle to physics object actor setting
     actorSettings->resetAngle = chainRotPreset->resetAngle;
@@ -67,7 +67,7 @@ void PhysChain_UpdateRotationSettings(PhysChainActorRotationSettings* actorSetti
  * 
  * @returns First rotation preset that passes actor-provided check
  */
-const PhysChainRotationPreset* PhysChain_SelectRotationPreset(Player* player,
+RECOMP_EXPORT const PhysChainRotationPreset* PhysChain_SelectRotationPreset(Player* player,
     const PhysChainRotationPreset* defaultPreset, const PhysChainRotationPresetEntry rotPresetEntries[], 
     int entryCount) {
     for (int i = 0; i < entryCount; i++) {
@@ -93,7 +93,7 @@ const PhysChainRotationPreset* PhysChain_SelectRotationPreset(Player* player,
  *
  * @return 1 if the direction could be normalized, otherwise 0.
  */
-u8 PhysChain_GetOutwardDirection(const PhysLimbChain* physChain, Vec3f forwardAxis, Vec3f leftAxis, Vec3f* outwardDir) {
+RECOMP_EXPORT u8 PhysChain_GetOutwardDirection(const PhysLimbChain* physChain, Vec3f forwardAxis, Vec3f leftAxis, Vec3f* outwardDir) {
     Vec3f leftComponent;
 
     Math_Vec3f_ScaleAndStore(&forwardAxis, physChain->outwardForwardScale, outwardDir);
@@ -125,7 +125,7 @@ u8 PhysChain_GetOutwardDirection(const PhysLimbChain* physChain, Vec3f forwardAx
  * @param physChain         Description of the chain being initialized
  * @param physChainSettings Initialization settings for this physics chain
  */
-void PhysChain_InitChain(PhysLimb* gPhysLimbs[], PhysBone* gPhysBones[], Vec3f bodyPartsPos[],
+RECOMP_EXPORT void PhysChain_InitChain(PhysLimb* gPhysLimbs[], PhysBone* gPhysBones[], Vec3f bodyPartsPos[],
     const PhysLimbChain* physChain, const PhysChainInitSettings* physChainSettings) {
     Vec3f noVelocity = {0.f, 0.f, 0.f};
 
@@ -204,7 +204,7 @@ void PhysChain_InitChain(PhysLimb* gPhysLimbs[], PhysBone* gPhysBones[], Vec3f b
  * @param chainCount        Nubmer of chains tied to shared pinned root
  * @param physChainSettings Initialization settings for this physics chain
  */
-void PhysChain_InitChains(PhysLimb* gPhysLimbs[], PhysBone* gPhysBones[], Vec3f bodyPartsPos[], Vec3f rootWorldPos, 
+RECOMP_EXPORT void PhysChain_InitChains(PhysLimb* gPhysLimbs[], PhysBone* gPhysBones[], Vec3f bodyPartsPos[], Vec3f rootWorldPos, 
     const PhysLimbChain physChains[], int chainCount, const PhysChainInitSettings* physChainSettings) {
     // Get root limb of phys chains
     int rootLimbIdx = physChainSettings->rootLimb;
@@ -229,8 +229,8 @@ void PhysChain_InitChains(PhysLimb* gPhysLimbs[], PhysBone* gPhysBones[], Vec3f 
 /**
  * @brief Reset one chain's positions and clear its movement history.
  *
- * Preserve the first pinned limb's current position. Position each subsequent
- * limb along the reset direction using its scaled default offset length.
+ * Preserve the first pinned limb's current position. Position each subsequent limb along the reset direction 
+ * using its scaled default offset length.
  *
  * Clear movement history for every limb in the chain, including its pinned anchor.
  *
@@ -243,7 +243,7 @@ void PhysChain_InitChains(PhysLimb* gPhysLimbs[], PhysBone* gPhysBones[], Vec3f 
  *
  * @return 1 if the chain was reset, otherwise 0
  */
-u8 PhysChain_ResetChain(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[], const PhysLimbChain* physChain,
+RECOMP_EXPORT u8 PhysChain_ResetChain(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[], const PhysLimbChain* physChain,
     const PhysDirectionFrame* physDirectionFrame, f32 resetAngle, f32 scale) {
     // Copy the direction axes into local vectors.
     Vec3f downDirection = physDirectionFrame->downDir;
@@ -356,11 +356,11 @@ u8 PhysChain_ResetChain(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[], const Phys
  * @param chainCount            Nubmer of chains tied to shared pinned root
  * @param physDirectionFrame    Forward, left, and down directions for this physics object
  * @param resetAngle            Reset angle (in degrees) where positive points upward
- * @param scale             Scale applied to the rotated default offset
+ * @param scale                 Scale applied to the rotated default offset
  * 
  * @return 1 if every chain reset successfully, otherwise 0.
  */
-u8 PhysChain_ResetChains(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[], const PhysLimbChain physChains[], 
+RECOMP_EXPORT u8 PhysChain_ResetChains(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[], const PhysLimbChain physChains[], 
     int chainCount, const PhysDirectionFrame* physDirectionFrame, f32 resetAngle, f32 scale) {
     // Iterate through every phys chain and reset each of them
     for (int chain = 0; chain < chainCount; chain++) {
@@ -390,7 +390,7 @@ u8 PhysChain_ResetChains(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[], const Phy
  * @param scale             Scale applied to the rotated default offset
  * @param bodyPartPos       Output entry in the actor's bodyPartsPos array
  */
-void PhysChain_UpdatePinnedLimb(PhysLimb* physLimb, Vec3f rootWorldPos, Vec3s rootJointRotation,
+RECOMP_EXPORT void PhysChain_UpdatePinnedLimb(PhysLimb* physLimb, Vec3f rootWorldPos, Vec3s rootJointRotation,
     Vec3s worldRotation, f32 scale, Vec3f* bodyPartPos) {
     // Save pinned phys limb's previous position and velocity
     Math_Vec3f_Copy(&physLimb->prev_pos, &physLimb->curr_pos);
@@ -434,7 +434,7 @@ void PhysChain_UpdatePinnedLimb(PhysLimb* physLimb, Vec3f rootWorldPos, Vec3s ro
  * @param playerRotation    Player actor's shape rotation
  * @param scale             Physics object actor's current scale
  */
-void PhysChain_UpdatePinnedLimbs(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[],
+RECOMP_EXPORT void PhysChain_UpdatePinnedLimbs(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[],
     const PhysLimbChain physChains[], int chainCount, Vec3f rootWorldPos, Vec3s rootJointRotation, 
     Vec3s playerRotation, f32 scale) {
     // Go through each phys chain to update each pinned limb
@@ -479,7 +479,7 @@ void PhysChain_UpdatePinnedLimbs(PhysLimb* gPhysLimbs[], Vec3f bodyPartsPos[],
  * @param limitInward       Boolean on whether inward rotation should be restricted
  * @param maxUpwardRotLim   Upward rotation limit expressed as a binary angle
  */
-void PhysChain_ApplyBoneRotationLimit(PhysLimb* parentPhysLimb, PhysLimb* childPhysLimb, Vec3f outwardDir,
+RECOMP_EXPORT void PhysChain_ApplyBoneRotationLimit(PhysLimb* parentPhysLimb, PhysLimb* childPhysLimb, Vec3f outwardDir,
     Vec3f downAxis, u8 limitInward, s16 maxUpwardRotLim) {
     // Calculate the direction vector from parent phys limb to child phys limb.
     Vec3f directionVec = {0.f, 0.f, 0.f};
@@ -642,7 +642,7 @@ void PhysChain_ApplyBoneRotationLimit(PhysLimb* parentPhysLimb, PhysLimb* childP
  * @param downAxis      Physics object's downward direction
  * @param rotLimits     Current rotation-limit settings
  */
-void PhysChain_ApplyChainRotationLimits(PhysLimb* gPhysLimbs[], const PhysLimbChain* physChain, 
+RECOMP_EXPORT void PhysChain_ApplyChainRotationLimits(PhysLimb* gPhysLimbs[], const PhysLimbChain* physChain, 
     Vec3f outwardDir, Vec3f downAxis, const PhysChainRotationSettings* rotLimits) {
     // Point to the starting phys limb of the given physics chain
     int startLimbIdx = physChain->startLimb;

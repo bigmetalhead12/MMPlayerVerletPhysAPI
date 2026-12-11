@@ -34,7 +34,7 @@ DESC:
  * 
  * @return 1 if all chains were reset successfully, or 0 otherwise
  */
-u8 PhysObject_TryResetShape(PhysObject* physObj, f32 scale) {
+RECOMP_EXPORT u8 PhysObject_TryResetShape(PhysObject* physObj, f32 scale) {
     // If attachment directional axes associated with phys obj are unavailable, don't run this function.
     if (!physObj->attachment.axesReady) {
         return 0;
@@ -58,7 +58,7 @@ u8 PhysObject_TryResetShape(PhysObject* physObj, f32 scale) {
  * @param limbs    Actor-owned array containing at least def->limbCount physics limbs
  * @param bones    Actor-owned array containing at least def->boneCount physics bones
  */
-void PhysObject_BindLimbsAndBones(PhysObject* physObj, PhysLimb limbs[], PhysBone bones[]) {
+RECOMP_EXPORT void PhysObject_BindLimbsAndBones(PhysObject* physObj, PhysLimb limbs[], PhysBone bones[]) {
     const PhysObjectDef* def = physObj->def;
 
     // Connect each physics index to the limb or bone stored on the specified phys object.
@@ -75,8 +75,8 @@ void PhysObject_BindLimbsAndBones(PhysObject* physObj, PhysLimb limbs[], PhysBon
 /**
  * @brief Initialize the physics object's skeleton root, phys limbs, and phys bones.
  *
- * Call after assigning the object's model definition and arrays, setting the actor's scale, and 
- * initializing the skeleton and the player's physics state.
+ * Call after assigning the object's model definition and arrays, setting the actor's scale, and initializing 
+ * the skeleton and the player's physics state.
  *
  * @param physObj           Physics object with its definition and arrays assigned
  * @param physActor         Actor that owns the physics skeleton
@@ -85,7 +85,7 @@ void PhysObject_BindLimbsAndBones(PhysObject* physObj, PhysLimb limbs[], PhysBon
  * @param initialWorldPos   Starting world position chosen for the attachment
  * @param pinnedVelocity    Initial velocity assigned to the pinned phys limbs
  */
-void PhysObject_Init(PhysObject* physObj, Actor* physActor, const Actor* playerActor, Vec3s jointTable[], 
+RECOMP_EXPORT void PhysObject_Init(PhysObject* physObj, Actor* physActor, const Actor* playerActor, Vec3s jointTable[], 
     Vec3f initialWorldPos, Vec3f pinnedVelocity) {
     const PhysObjectDef* def = physObj->def;
 
@@ -134,7 +134,7 @@ void PhysObject_Init(PhysObject* physObj, Actor* physActor, const Actor* playerA
  *
  * @return Whether the frame was skipped, solved, or rebuilt and solved.
  */
-PhysObjectFrameResult PhysObject_SolveFrame(PhysObject* physObj, const Actor* physActor, Vec3f force, 
+RECOMP_EXPORT PhysObjectFrameResult PhysObject_SolveFrame(PhysObject* physObj, const Actor* physActor, Vec3f force, 
     Vec3f velocity, PhysSphereCollider* capsulePairs[][2], int capsuleCount) {
 	const PhysObjectDef* physDef = physObj->def;
 	
@@ -249,7 +249,7 @@ PhysObjectFrameResult PhysObject_SolveFrame(PhysObject* physObj, const Actor* ph
  *          PHYS_OBJECT_FRAME_SOLVED if the existing shape was used, or
  *          PHYS_OBJECT_FRAME_RESET_AND_SOLVED if the shape was rebuilt before solving.
  */
-PhysObjectFrameResult PhysObject_UpdateBodyPartsPos(PhysObject* physObj, Actor* physActor, Player* player, 
+RECOMP_EXPORT PhysObjectFrameResult PhysObject_UpdateBodyPartsPos(PhysObject* physObj, Actor* physActor, Player* player, 
     PhysPlayer* physPlayer, Vec3s jointTable[], s32 rootXOffset, u8 negateRootZ, Vec3f force,
     PhysSphereCollider* activePairs[][2]) {
     // Save the player's previous position as the physics actor's previous position.
@@ -326,7 +326,7 @@ PhysObjectFrameResult PhysObject_UpdateBodyPartsPos(PhysObject* physObj, Actor* 
  * @param jointTable    Joint table of physics object's skeleton
  * @param rootJointRot  Rotation calculated for this model's skeleton root
  */
-void PhysObject_PreparePinnedPose(PhysObject* physObj, Actor* physActor, const Actor* playerActor, 
+RECOMP_EXPORT void PhysObject_PreparePinnedPose(PhysObject* physObj, Actor* physActor, const Actor* playerActor, 
     Vec3s jointTable[], Vec3s rootJointRot) {
     const PhysObjectDef* physDef = physObj->def;
 
@@ -363,7 +363,7 @@ void PhysObject_PreparePinnedPose(PhysObject* physObj, Actor* physActor, const A
  * @param physObj   Physics object attached to the selected player limb
  * @param limbMtx   Current matrix of that player limb
  */
-void PhysObject_CaptureAttachment(PhysObject* physObj, MtxF* limbMtx) {
+RECOMP_EXPORT void PhysObject_CaptureAttachment(PhysObject* physObj, MtxF* limbMtx) {
     PhysAttachmentPose* attachment = &physObj->attachment;
 
     // The matrix's translation gives the player limb's world position.
@@ -386,7 +386,7 @@ void PhysObject_CaptureAttachment(PhysObject* physObj, MtxF* limbMtx) {
  * @param allowAlternatives Whether conditional and pending presets apply in the current form
  * @param pendingPreset     Preset from a pending actor event, or NULL for ordinary selection
  */
-void PhysObject_UpdateRotationSettings(PhysObject* physObj, Player* player, u8 allowAlternatives, 
+RECOMP_EXPORT void PhysObject_UpdateRotationSettings(PhysObject* physObj, Player* player, u8 allowAlternatives, 
     const PhysChainRotationPreset* pendingPreset) {
     const PhysObjectDef* physDef = physObj->def;
     const PhysChainRotationPreset* preset = physDef->defaultRotation;
@@ -413,7 +413,7 @@ void PhysObject_UpdateRotationSettings(PhysObject* physObj, Player* player, u8 a
  * @param physObj   Physics object whose colliders and attachment pose are being updated
  * @param limbIndex Index of the player skeleton limb currently being drawn
  */
-void PhysObject_OnPlayerLimbDraw(PhysObject* physObj, s32 limbIndex) {
+RECOMP_EXPORT void PhysObject_OnPlayerLimbDraw(PhysObject* physObj, s32 limbIndex) {
     // Move any sphere colliders attached to this player limb to their world positions.
     PhysCol_UpdateSphereCentersForLimb(physObj->colliderEntries, physObj->colliderEntryCount,
         limbIndex);
@@ -428,12 +428,12 @@ void PhysObject_OnPlayerLimbDraw(PhysObject* physObj, s32 limbIndex) {
 /**
  * @brief Update an attached physics object's phys limb positions and skeleton joint rotations.
  *
- * Call once per eligible, unpaused draw (frame) after the player's limb draw hooks have captured the 
- * attachment pose and collider positions. Measure the player's movement, calculate the net force, and 
- * update the physics limbs using this model's root rotation settings.
+ * Call once per eligible, unpaused draw (frame) after the player's limb draw hooks have captured the attachment 
+ * pose and collider positions. Measure the player's movement, calculate the net force, and update the physics 
+ * limbs using this model's root rotation settings.
  *
- * Once the physics update produces a pose, rotate each chain's skeleton joints from its simulated bone 
- * positions. The caller can then draw the skeleton using the joint table.
+ * Once the physics update produces a pose, rotate each chain's skeleton joints from its simulated bone positions.
+ * The caller can then draw the skeleton using the joint table.
  *
  * @param physObj       Physics object containing the model definition and simulation state
  * @param physActor     Actor that owns the attached skeleton
@@ -446,7 +446,7 @@ void PhysObject_OnPlayerLimbDraw(PhysObject* physObj, s32 limbIndex) {
  *         PHYS_OBJECT_FRAME_SOLVED if the existing chain shape was used, or
  *         PHYS_OBJECT_FRAME_RESET_AND_SOLVED if the chains were rebuilt before solving.
  */
-PhysObjectFrameResult PhysObject_UpdatePose(PhysObject* physObj, Actor* physActor, Player* player, 
+RECOMP_EXPORT PhysObjectFrameResult PhysObject_UpdatePose(PhysObject* physObj, Actor* physActor, Player* player, 
     PhysPlayer* physPlayer, Vec3s jointTable[], PhysSphereCollider* activePairs[][2]) {
     const PhysObjectDef* physDef = physObj->def;
     Vec3f netForce = { 0.0f, 0.0f, 0.0f };
@@ -483,7 +483,7 @@ PhysObjectFrameResult PhysObject_UpdatePose(PhysObject* physObj, Actor* physActo
  *
  * @return Number of active capsule pairs written to activePairs
  */
-s16 PhysObject_PrepareColliders(PhysObject* physObj, f32 colliderScale,
+RECOMP_EXPORT s16 PhysObject_PrepareColliders(PhysObject* physObj, f32 colliderScale,
     PhysSphereCollider* activePairs[][2]) {
     PhysCol_UpdateSphereRadii(physObj->colliderEntries, physObj->colliderEntryCount, colliderScale);
 

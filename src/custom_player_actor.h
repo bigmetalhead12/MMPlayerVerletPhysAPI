@@ -18,6 +18,7 @@ DESC:
 
 #include "ultra64.h"
 #include "global.h"
+#include "player_vphys_api.h"
 
 
 /***********************************************************************

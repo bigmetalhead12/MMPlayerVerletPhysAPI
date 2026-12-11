@@ -54,7 +54,7 @@ Calculation Macros
  * @param rootPosIndex      Joint table index that stores the skeleton's root position
  * @param rootRotIndex      Joint table index that stores the skeleton's root rotation
  */
-void PhysSkel_InitRootPose(Actor* physActor, const Actor* playerActor, Vec3f initialWorldPos,
+RECOMP_EXPORT void PhysSkel_InitRootPose(Actor* physActor, const Actor* playerActor, Vec3f initialWorldPos,
     Vec3s jointTable[], s16 rootPosIndex, s16 rootRotIndex) {
     // Place the physics actor at the attachment and copy the player's rotations.
     physActor->world.pos = initialWorldPos;
@@ -286,7 +286,7 @@ static void PhysSkel_RotateChain(Vec3s jointTable[], PhysBone* physBones[], cons
  * @param chainCount        Number of entries in chains.
  * @param firstBoneRotation Calculation used at the pinned limb of each chain.
  */
-void PhysSkel_RotateJoints(Vec3s actorShapeRot, Vec3s jointTable[], s16 rootRotIndex, PhysBone* physBones[], 
+RECOMP_EXPORT void PhysSkel_RotateJoints(Vec3s actorShapeRot, Vec3s jointTable[], s16 rootRotIndex, PhysBone* physBones[], 
     const PhysLimbChain physChains[], int chainCount, PhysFirstBoneRotation firstBoneRotation) {
     Vec3f zero = { 0.f, 0.f, 0.f };
 

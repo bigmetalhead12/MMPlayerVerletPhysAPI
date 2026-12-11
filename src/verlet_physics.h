@@ -16,41 +16,13 @@ DESC:
 #ifndef Z_VERLET_H
 #define Z_VERLET_H
 
-#include "math.h"
-#include "ultra64.h"
-#include "global.h"
+#include "player_vphys_api.h"
 
 /***********************************************************************
 
 	Verlet Integration
 
 ***********************************************************************/
-typedef struct {
-    Vec3f   curr_pos;
-    Vec3f   prev_pos;
-    Vec3f   curr_vel;
-    Vec3f   prev_vel;
-    Vec3s   rot;
-} PhysPlayer;
-
-typedef struct {
-    Vec3f   curr_pos;
-    Vec3f   prev_pos;
-    Vec3f   alt_curr_pos;
-    Vec3f   alt_prev_pos;
-    Vec3f   curr_vel;
-    Vec3f   prev_vel;
-    Vec3s   default_jointPos;
-    f32     mass;
-    u8      pinned;
-    f32     collision_radius;
-} PhysLimb;
-
-typedef struct {
-    PhysLimb*   limb_a;
-    PhysLimb*   limb_b;
-    f32         bone_length;
-} PhysBone;
 
 
 void Verlet_InitPhysPlayer(PhysPlayer* target_player, Player* player);

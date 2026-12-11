@@ -44,7 +44,7 @@ DESC:
  * @param targetPhysLimb    Phys limb that is to be pushed out of target collider
  * @param targetCollider    Collider that the target phys limb needs to be pushed out of
  */
-void PhysCol_SolveCollision(PhysLimb* targetPhysLimb, PhysSphereCollider* targetCollider) {
+RECOMP_EXPORT void PhysCol_SolveCollision(PhysLimb* targetPhysLimb, PhysSphereCollider* targetCollider) {
     // If phys limb is pinned, then do not solve collision and leave function.
     if (targetPhysLimb->pinned) {
         return;
@@ -89,7 +89,7 @@ void PhysCol_SolveCollision(PhysLimb* targetPhysLimb, PhysSphereCollider* target
  * @param sphereColA    First endpoint of capsule collider
  * @param sphereColB    Second endpoint of capsule collider 
  */
-void PhysCol_SolveCapsuleFromSpheres(PhysLimb* physLimb, PhysSphereCollider* sphereColA, 
+RECOMP_EXPORT void PhysCol_SolveCapsuleFromSpheres(PhysLimb* physLimb, PhysSphereCollider* sphereColA, 
     PhysSphereCollider* sphereColB) {
     // If phys limb is pinned, then do not solve collision and leave function.
     if (physLimb->pinned) {
@@ -157,7 +157,7 @@ void PhysCol_SolveCapsuleFromSpheres(PhysLimb* physLimb, PhysSphereCollider* sph
  * @param startEndpoint     Starting endpoint sphere collider of target capsule collider
  * @param endEndpoint       Ending endpoint sphere collider of target capsule collider
  */
-void PhysCol_UpdateCapsule(PhysCapsuleCollider* capsuleCollider, PhysSphereCollider* startEndpoint, 
+RECOMP_EXPORT void PhysCol_UpdateCapsule(PhysCapsuleCollider* capsuleCollider, PhysSphereCollider* startEndpoint, 
     PhysSphereCollider* endEndpoint) {
     // Copy endpoint positions and radii
     capsuleCollider->endpoints[0] = *startEndpoint;
@@ -194,7 +194,7 @@ void PhysCol_UpdateCapsule(PhysCapsuleCollider* capsuleCollider, PhysSphereColli
  * 
  * @return  World position of the closest point to targetPos along the capsule collider's center line
  */
-Vec3f PhysCol_FindClosestPointOnCapsule(Vec3f targetPos, PhysCapsuleCollider* capsuleCollider, 
+RECOMP_EXPORT Vec3f PhysCol_FindClosestPointOnCapsule(Vec3f targetPos, PhysCapsuleCollider* capsuleCollider, 
     f32* colRadius) {
     // Starting endpoint's center's world position
     Vec3f startCenterPos = {0.f, 0.f, 0.f};
@@ -263,7 +263,7 @@ Vec3f PhysCol_FindClosestPointOnCapsule(Vec3f targetPos, PhysCapsuleCollider* ca
  *
  * @return Deepest overlap depth found among all body colliders.
  */
-f32 PhysCol_GroupContact(Vec3f targetPos, f32 pointRadius, PhysCapsuleCollider* capsulesCols, 
+RECOMP_EXPORT f32 PhysCol_GroupContact(Vec3f targetPos, f32 pointRadius, PhysCapsuleCollider* capsulesCols, 
     int capsuleColCount, Vec3f* contactColCenter, f32* contactColRadius) {
 
     // Set up variable indicating deepest depth value of targetPos in any collider in overcoat
@@ -311,7 +311,7 @@ f32 PhysCol_GroupContact(Vec3f targetPos, f32 pointRadius, PhysCapsuleCollider* 
  * 
  * @return true if target position is outside of all colliders, otherwise false
  */
-u8 PhysCol_GroupOutside(Vec3f targetPos, f32 pointRadius, PhysCapsuleCollider* capsuleCols, 
+RECOMP_EXPORT u8 PhysCol_GroupOutside(Vec3f targetPos, f32 pointRadius, PhysCapsuleCollider* capsuleCols, 
     int capsuleColCount) {
     // Look through every capsule collider
     for (int capsuleIdx = 0; capsuleIdx < capsuleColCount; capsuleIdx++) {
@@ -358,7 +358,7 @@ u8 PhysCol_GroupOutside(Vec3f targetPos, f32 pointRadius, PhysCapsuleCollider* c
  * @param exitSearchSteps       Number of binary-search iterations.
  * @param exitPosition			Output position containing safe exit position for phys limb
  */
-u8 PhysCol_GroupRayExit(Vec3f targetPos, Vec3f physLimbDir, f32 pointRadius, PhysCapsuleCollider* capsuleCols,
+RECOMP_EXPORT u8 PhysCol_GroupRayExit(Vec3f targetPos, Vec3f physLimbDir, f32 pointRadius, PhysCapsuleCollider* capsuleCols,
     int capsuleColCount, f32 padding, int exitSearchSteps, Vec3f* exitPosition) {
     // Find a distance from phys limb, along the indicated search direction (physLimbDir), that is 
 	// far enough that it should be past every collider
@@ -472,7 +472,7 @@ u8 PhysCol_GroupRayExit(Vec3f targetPos, Vec3f physLimbDir, f32 pointRadius, Phy
  * @param sphereColliderEntries Array of sphere collider entries
  * @param entryCount            Number of sphere collider entries
  */
-void PhysCol_InitSphereColliderEntries(PhysSphereColliderEntry* sphereColliderEntries, int entryCount) {
+RECOMP_EXPORT void PhysCol_InitSphereColliderEntries(PhysSphereColliderEntry* sphereColliderEntries, int entryCount) {
     // Iterate through every sphere collider entry
     for (int entryIdx = 0; entryIdx < entryCount; entryIdx++) {
         // Point to current sphere collider entry and entry's sphere collider
@@ -526,7 +526,7 @@ void PhysCol_InitSphereColliderEntries(PhysSphereColliderEntry* sphereColliderEn
  * @param entryCount            Number of entries.
  * @param player                Player actor
  */
-void PhysCol_ApplySphereColliderEntries(PhysSphereColliderEntry* sphereColliderEntries, int entryCount, 
+RECOMP_EXPORT void PhysCol_ApplySphereColliderEntries(PhysSphereColliderEntry* sphereColliderEntries, int entryCount, 
     Player* player) {
     // Iterate through every sphere collider entry
     for (int entryIdx = 0; entryIdx < entryCount; entryIdx++) {
@@ -626,7 +626,7 @@ void PhysCol_ApplySphereColliderEntries(PhysSphereColliderEntry* sphereColliderE
  * @param entryCount            Number of collider entries
  * @param limbIndex             Skeleton limb whose matrix is currently active
  */
-void PhysCol_UpdateSphereCentersForLimb(PhysSphereColliderEntry* sphereColliderEntries, int entryCount, 
+RECOMP_EXPORT void PhysCol_UpdateSphereCentersForLimb(PhysSphereColliderEntry* sphereColliderEntries, int entryCount, 
     int limbIndex) {
     // Iterate through every sphere collider entry
     for (int entryIdx = 0; entryIdx < entryCount; entryIdx++) {
@@ -652,7 +652,7 @@ void PhysCol_UpdateSphereCentersForLimb(PhysSphereColliderEntry* sphereColliderE
  * @param entryCount            Number of collider entries
  * @param colliderScale         Multiplier applied to each configured radius
  */
-void PhysCol_UpdateSphereRadii(PhysSphereColliderEntry* sphereColliderEntries, int entryCount, f32 colliderScale) {
+RECOMP_EXPORT void PhysCol_UpdateSphereRadii(PhysSphereColliderEntry* sphereColliderEntries, int entryCount, f32 colliderScale) {
     // Iterate through every sphere collider entry
     for (int entryIdx = 0; entryIdx < entryCount; entryIdx++) {
         PhysSphereCollider* currCollider = sphereColliderEntries[entryIdx].collider;
@@ -683,7 +683,7 @@ void PhysCol_UpdateSphereRadii(PhysSphereColliderEntry* sphereColliderEntries, i
  *
  * @return Number of active capsule pairs written to the output array
  */
-s16 PhysCol_BuildActiveCapsulePairs(PhysSphereCollider* potentialPairs[][2], int potentialPairCount,
+RECOMP_EXPORT s16 PhysCol_BuildActiveCapsulePairs(PhysSphereCollider* potentialPairs[][2], int potentialPairCount,
     PhysSphereCollider* activePairs[][2]) {
     // Keep count of active capsule colliders in current frame
     s16 activePairCount = 0;
@@ -713,11 +713,16 @@ s16 PhysCol_BuildActiveCapsulePairs(PhysSphereCollider* potentialPairs[][2], int
 
 
 /**
- * @brief Normalize a direction vector if it is long enough.
+ * @brief Normalizes a 3D direction vector in place if its length is above threshold.
  *
- * @return 1 if normalized, otherwise 0.
+ * Scales input targetVec to unit length when its squared magnitude is at least zero. If the vector is too short 
+ * to produce a reliable direction, input targetVec is left unchanged and 0 is returned.
+ *
+ * @param targetVec     Direction vector to normalize in place.
+ *
+ * @return 1 if input targetVec was normalized, or 0 if its squared length was below zero
  */
-u8 PhysCol_NormalizeSubstepDirectionVec(Vec3f* targetVec) {
+RECOMP_EXPORT u8 PhysCol_NormalizeSubstepDirectionVec(Vec3f* targetVec) {
     f32 lengthSq = Math3D_Vec3fMagnitudeSq(targetVec);
 
     if (lengthSq < GREATER_THAN_ZERO2) {
@@ -748,7 +753,7 @@ u8 PhysCol_NormalizeSubstepDirectionVec(Vec3f* targetVec) {
  * @param fallbackDirection Backup push direction   (e.g. a physics object's forward axis)
  * @param exitSearchSteps   Number of binary-search iterations for each exit search
  */
-void PhysCol_SolveColliderGroup(PhysLimb* physLimb, PhysCapsuleCollider* capsuleCols, int capsuleColCount,
+RECOMP_EXPORT void PhysCol_SolveColliderGroup(PhysLimb* physLimb, PhysCapsuleCollider* capsuleCols, int capsuleColCount,
     Vec3f fallbackDirection, int exitSearchSteps) {
     // Ignore if phys limb is pinned.
     if (physLimb->pinned) {
@@ -874,7 +879,7 @@ void PhysCol_SolveColliderGroup(PhysLimb* physLimb, PhysCapsuleCollider* capsule
  * @param fallbackDirection Backup push direction passed to PhysCol_SolveColliderGroup
  * @param exitSearchSteps   Number of binary-search iterations for each exit search
  */
-void PhysCol_SolveMidpointGroup(PhysLimb* physLimb_a, PhysLimb* physLimb_b, PhysCapsuleCollider* capsuleCols,
+RECOMP_EXPORT void PhysCol_SolveMidpointGroup(PhysLimb* physLimb_a, PhysLimb* physLimb_b, PhysCapsuleCollider* capsuleCols,
     int capsuleColCount, Vec3f fallbackDirection, int exitSearchSteps) {
     // Neither endpoint can move because both are pinned.
     if (physLimb_a->pinned && physLimb_b->pinned) {

@@ -16,9 +16,7 @@ DESC:
 #ifndef Z_PHYS_COLLISION_H
 #define Z_PHYS_COLLISION_H
 
-#include "math.h"
-#include "ultra64.h"
-#include "global.h"
+#include "player_vphys_api.h"
 #include "verlet_physics.h"
 
 
@@ -27,62 +25,6 @@ DESC:
 	Physics Collision System
 
 ***********************************************************************/
-typedef struct {
-    Vec3f localOffset;
-    f32 tempRadius;
-} PhysSphereSettings;
-
-
-typedef struct {
-    Vec3f center;
-    f32 radius;
-    PhysSphereSettings settings;
-    u8 enabled;
-} PhysSphereCollider;
-
-
-typedef enum {
-    PHYS_COLLIDER_CONSTANT,             // Always enabled and uses default settings
-    PHYS_COLLIDER_APPEAR_WHEN,          // Collider will only appear in certain condition
-    PHYS_COLLIDER_DISAPPEAR_WHEN,       // Collider will disappear in certain conditions
-    PHYS_COLLIDER_SWITCH_SETTINGS_WHEN  // Collider settings will switch based on current condition
-} PhysColliderBehavior;
-
-
-typedef struct {
-    u8 (*customCheck)(Player* player);  // Store boolean function that checks if specified animation or state is true
-    // Checks a gameplay condition: animations, state flags, etc.
-} PhysColliderCondition;
-
-
-typedef struct {
-    PhysSphereSettings* settings;
-    PhysColliderCondition* condition;
-} PhysSphereAltSettingsAndCondition;
-
-
-typedef struct {
-    PhysSphereCollider* collider;
-    int limbIndex;
-
-    PhysColliderBehavior behavior;      // Determine what kind of collider this would be
-
-    PhysSphereSettings* defaultSettings;
-    PhysSphereAltSettingsAndCondition* altSettingsAndConditions;    // Array of pairs of collider setting and condition
-    int altSettingsAndConditionsCount;
-} PhysSphereColliderEntry;
-
-
-typedef struct {
-    // Two endpoint sphere colliders making up capsule collider
-    PhysSphereCollider endpoints[2];
-
-    // Measurements based on these endpoint sphere colliders
-    Vec3f axis;             // Direction and distance vector from starting endpoint[0]'s center to ending endpoint[1]'s center
-    f32 radiusDifference;   // Endpoint[1]'s radius minus endpoint[0]'s radius
-    f32 maxRadius;          // Larger of the two endpoints' radius
-} PhysCapsuleCollider;
-
 
 void PhysCol_SolveCollision(PhysLimb* limb, PhysSphereCollider* collider);
 void PhysCol_SolveCapsuleFromSpheres(PhysLimb* limb, PhysSphereCollider* sphereA, PhysSphereCollider* sphereB);
