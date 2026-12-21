@@ -31,6 +31,8 @@ u8 PhysObject_TryResetShape(PhysObject* physObj, f32 scale);
 void PhysObject_BindLimbsAndBones(PhysObject* physObj, PhysLimb limbs[], PhysBone bones[]);
 void PhysObject_Init(PhysObject* physObj, Actor* physActor, const Actor* playerActor, Vec3s jointTable[], 
     Vec3f initialWorldPos, Vec3f pinnedVelocity);
+s16 PhysObject_InitSideConnections(PhysObject* physObj, PhysSideConnection connections[],
+    s16 maxConnections, s16 sideRowCount, f32 baseSlack, f32 rowSlack, u8 wrapAround);
 PhysObjectFrameResult PhysObject_SolveFrame(PhysObject* physObj, const Actor* physActor, Vec3f force, 
 	Vec3f velocity, PhysSphereCollider* capsulePairs[][2], int capsuleCount);
 PhysObjectFrameResult PhysObject_UpdateBodyPartsPos(PhysObject* physObj, Actor* physActor, Player* player, 

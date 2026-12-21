@@ -120,6 +120,122 @@ RECOMP_EXPORT void PhysObject_Init(PhysObject* physObj, Actor* physActor, const 
 
 
 /**
+ * @brief Set up the sideways connections between neighboring phys chains of a physics object.
+ *
+ * Each connection joins two phys limbs in the same row of neighboring chains. Their positions in the
+ * default pose determine how far apart they can stretch, with more stretch allowed toward the bottom
+ * of the chains.
+ *
+ * Distances are stored at the model's original size. PhysSim_SolveFrame applies the actor's scale
+ * when solving the sideways distance limit at each substep.
+ *
+ * Call after PhysObject_Init so that every phys limb has its default_jointPos assigned.
+ *
+ * @param physObj           Physics object whose phys chains and phys limbs are already initialized
+ * @param connections       Actor-owned array that will store the sideways connections
+ * @param maxConnections    Maximum number of entries that fit in connections
+ * @param sideRowCount      Max number of unpinned rows to connect per chain pair (or 0 to use all shared rows)
+ * @param baseSlack         Base extra stretch allowed on every sideways connection
+ * @param rowSlack          Extra stretch added for each row moving down the chains
+ * @param wrapAround        Set to 1 to connect the last chain back to the first (closed skirt), or 0 to leave
+ *                          an opening between them (open coat)
+ *
+ * @return Number of sideways connections written to connections
+ */
+RECOMP_EXPORT s16 PhysObject_InitSideConnections(PhysObject* physObj, PhysSideConnection connections[],
+    s16 maxConnections, s16 sideRowCount, f32 baseSlack, f32 rowSlack, u8 wrapAround) {
+    const PhysObjectDef* def = physObj->def;
+    s16 connectionIndex = 0;
+
+    // Need at least 2 phys chains and space in the connections array to create any sideways connections.
+    if (def->chainCount < 2 || maxConnections <= 0) {
+        physObj->connections = connections;
+        physObj->connectionCount = 0;
+        return 0;
+    }
+
+    // Decide how many neighboring chain pairs to connect.
+    // If wrapAround is 1, connect the last chain back to chain 0 (closed loop).
+    // If wrapAround is 0, stop at the last neighboring pair so the opening stays open.
+    s16 pairCount;
+    if (wrapAround) {
+        pairCount = def->chainCount;
+    } else {
+        pairCount = def->chainCount - 1;
+    }
+
+    // Loop through each pair of neighboring phys chains.
+    for (s16 chain = 0; chain < pairCount; chain++) {
+        // Get the index of the next chain. Wrapping with % connects the last chain back to 0 when wrapAround is 1.
+        s16 nextChain = (chain + 1) % def->chainCount;
+
+        // Find the shorter limb count between the two neighboring chains so we only connect rows both chains have.
+        s16 minLimbCount = def->chains[chain].limbCount;
+        if (def->chains[nextChain].limbCount < minLimbCount) {
+            minLimbCount = def->chains[nextChain].limbCount;
+        }
+
+        // Convert limb count to the number of unpinned rows (subtract 1 for row 0, the pinned anchor).
+        // If sideRowCount is set (bigger than '0') and smaller than rowLimit, cap the connections at sideRowCount.
+        s16 rowLimit = minLimbCount - 1;
+        if (sideRowCount > 0 && sideRowCount < rowLimit) {
+            rowLimit = sideRowCount;
+        }
+
+        // Track each chain's accumulated default position relative to the shared root as we walk down the rows.
+        Vec3f defaultPosA = { 0.f, 0.f, 0.f };
+        Vec3f defaultPosB = { 0.f, 0.f, 0.f };
+
+        for (s16 row = 0; row <= rowLimit; row++) {
+            // Look up the matching phys limb in each neighboring chain for this row.
+            s16 limbA = def->chains[chain].startLimb + row;
+            s16 limbB = def->chains[nextChain].startLimb + row;
+            Vec3s offsetA = physObj->physLimbs[limbA]->default_jointPos;
+            Vec3s offsetB = physObj->physLimbs[limbB]->default_jointPos;
+
+            // Each default joint position is relative to its parent. Add the offsets through this row to get both 
+            // positions relative to the root.
+            defaultPosA.x += offsetA.x;
+            defaultPosA.y += offsetA.y;
+            defaultPosA.z += offsetA.z;
+            defaultPosB.x += offsetB.x;
+            defaultPosB.y += offsetB.y;
+            defaultPosB.z += offsetB.z;
+
+            // The pinned limbs contribute to the positions of all rows below them, but the pinned limbs themselves 
+            // do not need a sideways connection.
+            if (row == 0) {
+                continue;
+            }
+
+            // Stop early if the caller's connections array is full so we never write past the end.
+            if (connectionIndex >= maxConnections) {
+                physObj->connections = connections;
+                physObj->connectionCount = connectionIndex;
+                return connectionIndex;
+            }
+
+            // Measure the rest distance between the two limbs and apply the allowed sideways stretch for this row.
+            f32 restDistance = Math_Vec3f_DistXYZ(&defaultPosA, &defaultPosB);
+            f32 allowedStretch = 1.f + baseSlack + row * rowSlack;
+
+            // Save the limb pair and its maximum allowed sideways distance into the next slot.
+            PhysSideConnection* connection = &connections[connectionIndex++];
+            connection->limbA = limbA;
+            connection->limbB = limbB;
+            connection->maxDistance = restDistance * allowedStretch;
+        }
+    }
+
+    // Store the filled connections array and final count on the physics object.
+    physObj->connections = connections;
+    physObj->connectionCount = connectionIndex;
+    
+    return connectionIndex;
+}
+
+
+/**
  * @brief Solve one physics frame after the actor has positioned its pinned limbs.
  *
  * Call after positioning the pinned limbs and preparing the active capsule pairs.  If there is no previous 
@@ -317,8 +433,8 @@ RECOMP_EXPORT PhysObjectFrameResult PhysObject_UpdateBodyPartsPos(PhysObject* ph
 /**
  * @brief Position the physics object's root and pinned limb of chains for the current frame's draw.
  *
- * Save the previous limb positions before moving the root or pinned limbs. The solver uses the 
- * previous and current pinned positions to move the anchors across its substeps.
+ * Save the previous limb positions before moving the root or pinned limbs. The solver uses the previous and 
+ * current pinned positions to move the anchors across its substeps.
  *
  * @param physObj       Physics object with its attachment pose captured for this draw
  * @param physActor     Actor that owns the physics skeleton
