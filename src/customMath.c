@@ -155,7 +155,7 @@ Vec3s (s16) rotation operations
 */
 
 /**
- * @brief Rotates a 3D float vector around the X axis by a 16-bit binary angle
+ * @brief Rotates a 3D s16 vector around the X axis by a 16-bit binary angle
  *
  * Applies a standard right-handed X-axis (pitch) rotation in the YZ plane and cast in s16 while leaving the X 
  * component unchanged.

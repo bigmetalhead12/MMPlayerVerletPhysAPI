@@ -17,10 +17,13 @@ display_name = "Player Verlet Phys API"
 description =  """
 A Verlet Physics (VPhys) API for player models for Majora's Mask: Recompiled
 
-
 This external library provides real-time Verlet physics simulation system for player models. \
 The system involves Verlet Physics, sphere/capsule colliders, and animation-driven settings \
-for player model actors generated from Fast64."""
+for player model actors generated from Fast64.
+
+
+For more information on this external library, read the README.md or the official documentation: \
+https://bigmetalhead12.github.io/docs/PlayerVPhysAPI/"""
 
 # A short description that will show up in this mod's entry in the mod list. This should be human readable and kept short
 # to prevent it from being cut off due to the limited space.
@@ -62,31 +65,5 @@ func_reference_syms_file = "Zelda64RecompSyms/mm.us.rev1.syms.toml"
 data_reference_syms_files = [ "Zelda64RecompSyms/mm.us.rev1.datasyms.toml", "Zelda64RecompSyms/mm.us.rev1.datasyms_static.toml" ]
 
 # Additional files to include in the mod.
-additional_files = [ ]
+additional_files = [ "thumb.png" ]
 
-[[manifest.config_options]]
-id = "enum_option"
-name = "Enum Option"
-description = "Test enum config option"
-type = "Enum"
-options = [ "First", "Second" ]
-default = "First"
-
-[[manifest.config_options]]
-id = "number_option"
-name = "Number Option"
-description = "Test number config option."
-type = "Number"
-min = 0
-max = 10
-step = 0.1
-precision = 1
-percent = false
-default = 1
-
-[[manifest.config_options]]
-id = "string_option"
-name = "String Option"
-description = "Test string config option."
-type = "String"
-default = "Lorem Ipsum"

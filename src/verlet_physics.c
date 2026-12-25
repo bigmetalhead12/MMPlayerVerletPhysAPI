@@ -65,7 +65,7 @@ RECOMP_EXPORT void Verlet_UpdatePhysPlayerVelocity(PhysPlayer* target_player, Pl
  * Note: Currently, this function does not do much aside from applying gravity to the net force.
  * 
  * @param target_player     Phys player object representing player that is used for Verlet Integration
- * @param player            Player actor to take gravity from
+ * @param grav_force        Gravity force being applied to target player
  * @param net_force         Net force on player (currently only taking gravity)
  */
 RECOMP_EXPORT void Verlet_CalcNetForce(PhysPlayer* target_player, f32 grav_force, Vec3f* net_force) {
